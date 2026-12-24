@@ -6,6 +6,7 @@ import {
   isAnalyticsConsentRequired,
   setAnalyticsConsent,
   syncStoredAnalyticsConsent,
+  trackPageView,
   type AnalyticsConsentState,
 } from '@/lib/analytics';
 
@@ -27,9 +28,16 @@ export function AnalyticsConsentBanner() {
 
   const choose = (granted: boolean) => {
     setAnalyticsConsent(granted);
+    if (granted && typeof window !== 'undefined') {
+      trackPageView(window.location.pathname);
+    }
     setConsent(granted ? 'granted' : 'denied');
     setOpen(false);
   };
+
+  const privacyHref = typeof window !== 'undefined' && window.location.pathname.startsWith('/scholarship-atlas/')
+    ? '/scholarship-atlas/privacy/'
+    : '/privacy/';
 
   if (!open) {
     return (
@@ -88,7 +96,7 @@ export function AnalyticsConsentBanner() {
     >
       <p style={{ margin: 0, fontSize: '0.875rem', lineHeight: 1.45, flex: '1 1 18rem' }}>
         Scholarship Atlas uses optional Google Analytics only if you accept. No tracking script loads until you opt in.{' '}
-        <a href="/privacy/" style={{ textDecoration: 'underline' }}>
+        <a href={privacyHref} style={{ textDecoration: 'underline' }}>
           Privacy policy
         </a>
         .
